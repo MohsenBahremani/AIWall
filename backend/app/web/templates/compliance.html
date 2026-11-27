@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+
+{% block title %}AIWall - Compliance{% endblock %}
+
+{% block content %}
+<section class="panel">
+    <div class="panel-header">
+        <div>
+            <h1>Compliance coverage</h1>
+            <p class="muted">
+                A control is in place only when this gateway's config turns it on.
+                The ids are the framework's own control names, not a certification.
+            </p>
+        </div>
+    </div>
+    <table class="events">
+        <thead>
+            <tr>
+                <th>Control</th>
+                <th>Status</th>
+                {% for name in frameworks %}
+                <th>{{ name }}</th>
+                {% endfor %}
+            </tr>
+        </thead>
+        <tbody>
+            {% for row in rows %}
+            <tr>
+                <td>{{ row.title }}</td>
+                <td>{% if row.active %}In place{% else %}Not configured{% endif %}</td>
+                {% for name in frameworks %}
+                <td>{{ row.frameworks[name] or "—" }}</td>
+                {% endfor %}
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</section>
+{% endblock %}

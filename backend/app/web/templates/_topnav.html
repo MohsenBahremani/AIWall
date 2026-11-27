@@ -7,6 +7,7 @@
         {% endif %}
         <a href="/usage"{% if request.url.path.startswith('/usage') %} class="is-active"{% endif %}>Model usage</a>
         <a href="/policies"{% if request.url.path.startswith('/policies') %} class="is-active"{% endif %}>Policies</a>
+        <a href="/compliance"{% if request.url.path.startswith('/compliance') %} class="is-active"{% endif %}>Compliance</a>
         <a href="/agents"{% if request.url.path.startswith('/agents') %} class="is-active"{% endif %}>Agents</a>
         <a href="/settings"{% if request.url.path.startswith('/settings') %} class="is-active"{% endif %}>Settings</a>
         <a href="/blocked"{% if request.url.path.startswith('/blocked') %} class="is-active"{% endif %}>Blocked</a>

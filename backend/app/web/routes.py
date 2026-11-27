@@ -744,6 +744,17 @@ def create_web_router(templates: Jinja2Templates) -> APIRouter:
             raise HTTPException(status_code=code, detail=message) from exc
         broker.resolve(approval_id, status)
 
+    @router.get("/compliance", response_class=HTMLResponse)
+    async def compliance_page(request: Request) -> HTMLResponse:
+        from app.compliance.matrix import FRAMEWORKS, coverage
+
+        config = request.app.state.policy_engine.reload()
+        return templates.TemplateResponse(
+            request,
+            "compliance.html",
+            {"rows": coverage(config), "frameworks": FRAMEWORKS},
+        )
+
     @router.get("/agents", response_class=HTMLResponse)
     async def agents_page(
         request: Request,
