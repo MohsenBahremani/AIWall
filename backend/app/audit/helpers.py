@@ -8,12 +8,14 @@ import json
 import time
 import uuid
 from contextlib import contextmanager
+from datetime import UTC, datetime
 
 from app.agents.extract import extract_agent_actions_from_body
 from app.audit.writer import AuditEvent, AuditWriter
 from app.config import AIWallConfig, ScannerConfig
 from app.orgs.directory import current_organization
 from app.scanners.secrets import redact_request_body, redact_response_body
+from app.siem.forward import schedule_forward
 
 
 def new_request_id() -> str:
@@ -150,3 +152,27 @@ def log_proxy_event(
         ),
         actions=extract_agent_actions_from_body(body),
     )
+    forwarded = {
+        "schema": "aiwall.audit.v1",
+        "timestamp": datetime.now(UTC).isoformat(),
+        "request_id": request_id,
+        "user_id": user_id,
+        "provider": provider_name,
+        "model": model,
+        "decision": decision,
+        "reason": reason,
+        "policy_id": policy_id,
+        "matched_rule_ids": list(rule_ids),
+        "categories": sorted(categories),
+        "input_length": input_length,
+        "output_length": output_length,
+        "prompt_tokens": prompt_tokens,
+        "completion_tokens": completion_tokens,
+        "total_tokens": total_tokens,
+        "estimated_cost": estimated_cost,
+        "redaction_count": redaction_count,
+        "latency_ms": latency_ms,
+    }
+    if config.logging.org:
+        forwarded["org"] = config.logging.org
+    schedule_forward(config, forwarded)

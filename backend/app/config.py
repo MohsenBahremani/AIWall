@@ -231,6 +231,27 @@ class SsoConfig(BaseModel):
     session_secret_env: str = "AIWALL_SESSION_SECRET"
 
 
+_SIEM_TYPES = frozenset({"loki", "elastic", "splunk", "sentinel", "syslog", "http"})
+
+
+class SiemSinkConfig(BaseModel):
+    name: str
+    type: str
+    url: str | None = None
+    host: str = "127.0.0.1"
+    port: int = 514
+    token_env: str | None = None
+    enabled: bool = True
+
+    @field_validator("type", mode="before")
+    @classmethod
+    def _normalize_siem_type(cls, value: object) -> str:
+        text = str(value).strip().lower()
+        if text not in _SIEM_TYPES:
+            raise ValueError(f"siem type must be one of {sorted(_SIEM_TYPES)}")
+        return text
+
+
 _ORG_ROLES = frozenset({"owner", "admin", "member", "viewer"})
 _SLUG = re.compile(r"^[a-z0-9][a-z0-9-]{0,62}$")
 
@@ -242,6 +263,7 @@ class AIWallConfig(BaseModel):
     policies: list[PolicyConfig] = Field(default_factory=list)
     organizations: list[OrganizationConfig] = Field(default_factory=list)
     sso: SsoConfig = Field(default_factory=SsoConfig)
+    siem: list[SiemSinkConfig] = Field(default_factory=list)
     logging: LoggingConfig = Field(default_factory=LoggingConfig)
     pricing: PricingConfig = Field(default_factory=PricingConfig)
     gateway_auth: GatewayAuthConfig = Field(default_factory=GatewayAuthConfig)
@@ -292,6 +314,9 @@ class AIWallConfig(BaseModel):
                 seen_profiles.add(member.profile)
         if self.sso.oidc.enabled and (not self.sso.oidc.issuer or not self.sso.oidc.client_id):
             raise ValueError("sso.oidc.issuer and sso.oidc.client_id are required when OIDC is on")
+        for sink in self.siem:
+            if sink.type != "syslog" and not (sink.url or "").strip():
+                raise ValueError(f"siem sink {sink.name!r} needs a url")
         if self.sso.saml.enabled and (
             not self.sso.saml.idp_entity_id
             or not self.sso.saml.sso_url
