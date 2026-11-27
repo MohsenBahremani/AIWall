@@ -265,6 +265,10 @@ siem:
     host: 127.0.0.1
     port: 514
 ```
+
+### Compliance page
+
+`/compliance` maps the controls this config actually turns on to OWASP LLM, NIST AI RMF, ISO 27001, and HIPAA control ids. A row says "In place" only when a matching policy, the audit store, gateway auth, an organization, a rate limit, or a SIEM sink is configured. The page is a coverage view, not a certification.
 | `log_raw_prompts` | boolean | `false` | Store prompt/response text in audit rows (opt-in). Detected secrets are always masked as `[REDACTED:<rule_id>]` before storage. When `true`, the `/prompts` viewer is available and shows a privacy warning banner. Can also be toggled from the Settings page (`settings-overrides.yaml`). |
 | `retention_days` | integer | `90` | Delete audit events older than this many days (purged on startup and when retention is saved in Settings). |
 | `org` | string | unset | Optional label copied onto each audit line (`"org":"homelab"`). Omitted from export when unset. Not a tenant or isolation boundary. 1–64 characters, no spaces or quotes. |

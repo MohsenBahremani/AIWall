@@ -17,6 +17,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/). Versions align w
 - OpenID Connect login. `/auth/oidc/login` follows the issuer discovery document and accepts the callback only for an organization member. The session cookie is HMAC-signed with `AIWALL_SESSION_SECRET`.
 - SAML login. `/auth/saml/acs` accepts an assertion only when `signxml` verifies it against `sso.saml.idp_cert`. Install with `pip install 'aiwall[saml]'`.
 - SIEM forwarding. A `siem` sink posts each audit event to Loki, Splunk HEC, Elastic, Sentinel, syslog, or a generic HTTP endpoint. The proxy response does not wait on the sink.
+- Compliance page at `/compliance`. It marks a control in place only when the config turns it on, and names the OWASP LLM, NIST AI RMF, ISO 27001, and HIPAA ids that control maps to.
 
 ## [0.2.1] - 2026-10-24
 
