@@ -246,6 +246,25 @@ sso:
     sp_entity_id: aiwall
     acs_path: /auth/saml/acs
 ```
+
+### `siem`
+
+Optional. Each sink receives the same `aiwall.audit.v1` object, rendered for that product. `loki` posts a stream. `splunk` posts a HEC event with `sourcetype` `aiwall:audit` and a `Splunk` token. `elastic` and `http` post the object. `sentinel` posts a one-element JSON array and sets `Log-Type: AIWall`. `syslog` sends one RFC 5424 UDP datagram. A sink that is down does not change the proxy response. Raw prompts are not included.
+
+```yaml
+siem:
+  - name: loki
+    type: loki
+    url: http://127.0.0.1:3100/loki/api/v1/push
+  - name: hec
+    type: splunk
+    url: https://splunk.example:8088/services/collector
+    token_env: SPLUNK_HEC_TOKEN
+  - name: local
+    type: syslog
+    host: 127.0.0.1
+    port: 514
+```
 | `log_raw_prompts` | boolean | `false` | Store prompt/response text in audit rows (opt-in). Detected secrets are always masked as `[REDACTED:<rule_id>]` before storage. When `true`, the `/prompts` viewer is available and shows a privacy warning banner. Can also be toggled from the Settings page (`settings-overrides.yaml`). |
 | `retention_days` | integer | `90` | Delete audit events older than this many days (purged on startup and when retention is saved in Settings). |
 | `org` | string | unset | Optional label copied onto each audit line (`"org":"homelab"`). Omitted from export when unset. Not a tenant or isolation boundary. 1–64 characters, no spaces or quotes. |
