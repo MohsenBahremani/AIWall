@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+
+{% block title %}AIWall - Risk{% endblock %}
+
+{% block content %}
+<section class="panel">
+    <div class="panel-header">
+        <div>
+            <h1>Risk</h1>
+            <p class="muted">
+                Scores from the latest {{ limit }} audit rows. A block adds 8,
+                a warning adds 3, and secret, injection, jailbreak, and DLP
+                reasons add their own weight. The cap is 100.
+            </p>
+        </div>
+    </div>
+    {% for title, rows in groups %}
+    <h2>{{ title }}</h2>
+    <table class="events">
+        <thead>
+            <tr>
+                <th>Name</th>
+                <th>Score</th>
+                <th>Events</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for row in rows %}
+            <tr>
+                <td>{{ row.key }}</td>
+                <td>{{ row.score }}</td>
+                <td>{{ row.events }}</td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="3">No events yet.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% endfor %}
+</section>
+{% endblock %}

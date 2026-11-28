@@ -744,6 +744,24 @@ def create_web_router(templates: Jinja2Templates) -> APIRouter:
             raise HTTPException(status_code=code, detail=message) from exc
         broker.resolve(approval_id, status)
 
+    @router.get("/risk", response_class=HTMLResponse)
+    async def risk_page(request: Request) -> HTMLResponse:
+        from app.risk.score import score_groups
+
+        limit = 500
+        events = tuple(request.app.state.audit_writer.list_recent(limit=limit))
+        groups = (
+            ("User", score_groups(events, lambda event: event.user_id)),
+            ("App", score_groups(events, lambda event: event.app_id)),
+            ("Provider", score_groups(events, lambda event: event.provider)),
+            ("Model", score_groups(events, lambda event: event.model)),
+        )
+        return templates.TemplateResponse(
+            request,
+            "risk.html",
+            {"groups": groups, "limit": limit},
+        )
+
     @router.get("/compliance", response_class=HTMLResponse)
     async def compliance_page(request: Request) -> HTMLResponse:
         from app.compliance.matrix import FRAMEWORKS, coverage
