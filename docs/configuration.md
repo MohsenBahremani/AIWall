@@ -288,6 +288,15 @@ dlp:
 ### Risk page
 
 `/risk` scores the latest 500 audit rows by user, app, provider, and model. A block adds 8, a warning adds 3, and secret, injection, jailbreak, and DLP reasons add their own weight. The score stops at 100.
+
+### `policy_files`
+
+Optional paths, relative to the config file, whose `policies` lists are loaded with the main file. A policy in the file replaces an inline policy of the same name. The path must stay inside the config directory. `python scripts/validate-policies.py <file>` exits non-zero when a file does not load, and CI runs it on the shipped presets.
+
+```yaml
+policy_files:
+  - policies/acme.yaml
+```
 | `log_raw_prompts` | boolean | `false` | Store prompt/response text in audit rows (opt-in). Detected secrets are always masked as `[REDACTED:<rule_id>]` before storage. When `true`, the `/prompts` viewer is available and shows a privacy warning banner. Can also be toggled from the Settings page (`settings-overrides.yaml`). |
 | `retention_days` | integer | `90` | Delete audit events older than this many days (purged on startup and when retention is saved in Settings). |
 | `org` | string | unset | Optional label copied onto each audit line (`"org":"homelab"`). Omitted from export when unset. Not a tenant or isolation boundary. 1–64 characters, no spaces or quotes. |
