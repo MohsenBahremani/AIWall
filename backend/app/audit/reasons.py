@@ -18,6 +18,7 @@ EXACT_AUDIT_REASONS = frozenset(
         "injection-detected",
         "jailbreak-detected",
         "category-blocked",
+        "dlp-detected",
         "cost-threshold",
         "cost-budget",
         "length-threshold",

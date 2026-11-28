@@ -38,6 +38,8 @@ def _match_reason(when: str) -> str:
         return "injection-detected"
     if expression == "input.contains_jailbreak":
         return "jailbreak-detected"
+    if expression == "input.contains_dlp":
+        return "dlp-detected"
     if "output.contains_secret" in expression:
         return "output-secret-detected"
     if "input.category" in expression:

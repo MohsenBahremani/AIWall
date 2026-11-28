@@ -234,6 +234,36 @@ class SsoConfig(BaseModel):
 _SIEM_TYPES = frozenset({"loki", "elastic", "splunk", "sentinel", "syslog", "http"})
 
 
+_DLP_BUILTINS = frozenset({"email", "us-ssn", "credit-card"})
+_DLP_ACTIONS = frozenset({"block", "warn"})
+
+
+class DlpRuleConfig(BaseModel):
+    name: str
+    builtin: str | None = None
+    pattern: str | None = None
+    action: str = "block"
+
+    @model_validator(mode="after")
+    def _check_rule(self) -> DlpRuleConfig:
+        if bool(self.builtin) == bool(self.pattern):
+            raise ValueError(f"dlp rule {self.name!r} needs a builtin or a pattern, not both")
+        if self.action not in _DLP_ACTIONS:
+            raise ValueError(f"dlp action must be one of {sorted(_DLP_ACTIONS)}")
+        if self.builtin is not None and self.builtin not in _DLP_BUILTINS:
+            raise ValueError(f"dlp builtin must be one of {sorted(_DLP_BUILTINS)}")
+        if self.pattern is not None:
+            try:
+                re.compile(self.pattern)
+            except re.error as exc:
+                raise ValueError(f"dlp rule {self.name!r} has an invalid pattern") from exc
+        return self
+
+
+class DlpConfig(BaseModel):
+    rules: list[DlpRuleConfig] = Field(default_factory=list)
+
+
 class SiemSinkConfig(BaseModel):
     name: str
     type: str
@@ -264,6 +294,7 @@ class AIWallConfig(BaseModel):
     organizations: list[OrganizationConfig] = Field(default_factory=list)
     sso: SsoConfig = Field(default_factory=SsoConfig)
     siem: list[SiemSinkConfig] = Field(default_factory=list)
+    dlp: DlpConfig = Field(default_factory=DlpConfig)
     logging: LoggingConfig = Field(default_factory=LoggingConfig)
     pricing: PricingConfig = Field(default_factory=PricingConfig)
     gateway_auth: GatewayAuthConfig = Field(default_factory=GatewayAuthConfig)

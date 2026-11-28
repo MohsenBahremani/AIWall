@@ -48,6 +48,9 @@ def _evaluate_atomic(expression: str, context: PolicyContext) -> bool:
     if expression == "input.contains_jailbreak":
         return context.contains_jailbreak
 
+    if expression == "input.contains_dlp":
+        return context.contains_dlp
+
     if expression == "output.contains_secret":
         return context.output_contains_secret
 

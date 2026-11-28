@@ -110,6 +110,17 @@ def coverage(config: AIWallConfig) -> tuple[ControlCoverage, ...]:
             },
         ),
         ControlCoverage(
+            "dlp",
+            "Sensitive-data DLP",
+            bool(config.dlp.rules),
+            {
+                "OWASP LLM": "LLM06",
+                "NIST AI RMF": "MEASURE 2.6",
+                "ISO 27001": "A.8.12",
+                "HIPAA": "164.312(e)(1)",
+            },
+        ),
+        ControlCoverage(
             "siem",
             "SIEM forwarding",
             any(sink.enabled for sink in config.siem),

@@ -32,6 +32,7 @@ from app.budgets import BudgetCheckContext, BudgetChecker, run_budget_checkers
 from app.classifiers.categories import CategoryResult, classify_request_body
 from app.classifiers.injection import classify_injection_request_body
 from app.config import AIWallConfig
+from app.dlp.scan import scan_dlp
 from app.orgs.directory import current_organization
 from app.policies.context import PolicyContext
 from app.policies.engine import PolicyEngine, PolicyResult
@@ -366,6 +367,7 @@ class ChatCompletionProxy:
         projected_usage = estimate_request_token_usage(body)
         cost_estimate = self._cost_estimator.estimate(provider_name, model, projected_usage)
         rule_ids = tuple(match.rule_id for match in scan_result.matches)
+        dlp_hits = scan_dlp(body, self._config.dlp.rules)
         context = PolicyContext(
             body=body,
             model=model,
@@ -374,6 +376,7 @@ class ChatCompletionProxy:
             contains_private_key=has_private_key_rule(rule_ids),
             contains_injection=injection_result.contains_injection,
             contains_jailbreak=injection_result.contains_jailbreak,
+            contains_dlp=bool(dlp_hits),
             estimated_cost=cost_estimate.estimated_cost if cost_estimate else 0.0,
             user_role=user_role,
             user_id=user_id,
@@ -383,6 +386,14 @@ class ChatCompletionProxy:
         )
         result = self._policy_engine.evaluate(context)
         result = _with_rule_ids(result, scan_result)
+        blocking = tuple(hit.name for hit in dlp_hits if hit.action == "block")
+        if blocking and result.action != "block":
+            result = PolicyResult(
+                action="block",
+                policy_id=blocking[0],
+                reason="dlp-detected",
+                rule_ids=blocking,
+            )
         fresh_config = self._policy_engine.reload()
         agent_result = evaluate_agent_guardrails(
             body,
