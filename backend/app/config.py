@@ -291,6 +291,7 @@ class AIWallConfig(BaseModel):
     providers: list[ProviderConfig] = Field(default_factory=list)
     presets: list[str] = Field(default_factory=list)
     policies: list[PolicyConfig] = Field(default_factory=list)
+    policy_files: list[str] = Field(default_factory=list)
     organizations: list[OrganizationConfig] = Field(default_factory=list)
     sso: SsoConfig = Field(default_factory=SsoConfig)
     siem: list[SiemSinkConfig] = Field(default_factory=list)
@@ -401,6 +402,17 @@ def load_config(path: Path | str | None = None) -> AIWallConfig:
             config_dir=config_path.parent,
         )
         config = config.model_copy(update={"policies": merged_policies})
+
+    if config.policy_files:
+        from app.policies.files import merge_policy_files
+
+        merged_files = merge_policy_files(
+            config_path.parent,
+            config.policy_files,
+            config.policies,
+        )
+        config = config.model_copy(update={"policies": merged_files})
+        config = AIWallConfig.model_validate(config.model_dump())
 
     from app.policies.overrides import (
         apply_policy_overrides,
