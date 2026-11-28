@@ -18,6 +18,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/). Versions align w
 - SAML login. `/auth/saml/acs` accepts an assertion only when `signxml` verifies it against `sso.saml.idp_cert`. Install with `pip install 'aiwall[saml]'`.
 - SIEM forwarding. A `siem` sink posts each audit event to Loki, Splunk HEC, Elastic, Sentinel, syslog, or a generic HTTP endpoint. The proxy response does not wait on the sink.
 - Compliance page at `/compliance`. It marks a control in place only when the config turns it on, and names the OWASP LLM, NIST AI RMF, ISO 27001, and HIPAA ids that control maps to.
+- DLP rules. `dlp.rules` can block email addresses, US social security numbers, Luhn-valid card numbers, or a custom pattern. A block is logged as `dlp-detected`.
 
 ## [0.2.1] - 2026-10-24
 

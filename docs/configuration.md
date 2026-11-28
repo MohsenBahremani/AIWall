@@ -268,7 +268,22 @@ siem:
 
 ### Compliance page
 
-`/compliance` maps the controls this config actually turns on to OWASP LLM, NIST AI RMF, ISO 27001, and HIPAA control ids. A row says "In place" only when a matching policy, the audit store, gateway auth, an organization, a rate limit, or a SIEM sink is configured. The page is a coverage view, not a certification.
+`/compliance` maps the controls this config actually turns on to OWASP LLM, NIST AI RMF, ISO 27001, and HIPAA control ids. A row says "In place" only when a matching policy, the audit store, gateway auth, an organization, a rate limit, a DLP rule, or a SIEM sink is configured. The page is a coverage view, not a certification.
+
+### `dlp`
+
+Optional sensitive-data rules. A `block` rule stops the request and logs `dlp-detected`. A `warn` rule sets `input.contains_dlp` so a policy can match it. Builtins are `email`, `us-ssn`, and `credit-card` (Luhn). A `pattern` is a regular expression. Set one of `builtin` or `pattern`.
+
+```yaml
+dlp:
+  rules:
+    - name: emails
+      builtin: email
+      action: block
+    - name: tickets
+      pattern: 'TKT-\d{6}'
+      action: block
+```
 | `log_raw_prompts` | boolean | `false` | Store prompt/response text in audit rows (opt-in). Detected secrets are always masked as `[REDACTED:<rule_id>]` before storage. When `true`, the `/prompts` viewer is available and shows a privacy warning banner. Can also be toggled from the Settings page (`settings-overrides.yaml`). |
 | `retention_days` | integer | `90` | Delete audit events older than this many days (purged on startup and when retention is saved in Settings). |
 | `org` | string | unset | Optional label copied onto each audit line (`"org":"homelab"`). Omitted from export when unset. Not a tenant or isolation boundary. 1–64 characters, no spaces or quotes. |
