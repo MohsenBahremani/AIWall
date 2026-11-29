@@ -373,6 +373,32 @@ def create_web_router(templates: Jinja2Templates) -> APIRouter:
             headers={"Content-Disposition": f'attachment; filename="{filename}"'},
         )
 
+    @router.get("/events/export.sig")
+    async def events_export_sig(
+        request: Request,
+        decision: str | None = None,
+        provider: str | None = None,
+        model: str | None = None,
+        profile: str | None = None,
+        window_hours: int = 24,
+    ) -> Response:
+        """HMAC-SHA256 over the same bytes `/events/export.jsonl` would return."""
+        from app.reports.signature import export_secret, sign_export
+
+        secret = export_secret()
+        if not secret:
+            raise HTTPException(status_code=503, detail="AIWALL_EXPORT_SECRET is not set")
+        report = _build_filtered_export(
+            request,
+            decision=decision,
+            provider=provider,
+            model=model,
+            profile=profile,
+            window_hours=window_hours,
+        )
+        body = export_to_jsonl(report).encode()
+        return Response(content=sign_export(body, secret), media_type="application/json")
+
     def _organization_scope(request: Request) -> str | None:
         """Org members only see their own audit rows. Admin and homelab see all."""
         from app.auth.gateway import authenticate_gateway
