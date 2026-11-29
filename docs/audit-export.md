@@ -20,6 +20,8 @@ Same filters as the event explorer: `decision`, `provider`, `model`, `profile`, 
 
 Content-Type: `application/x-ndjson`.
 
+`GET /events/export.sig` with the same query returns `aiwall.audit.sig.v1`: the SHA-256 and HMAC-SHA256 of those exact JSONL bytes. Set `AIWALL_EXPORT_SECRET` first. The route answers 503 when the secret is unset. Changing one byte of the export makes verification fail.
+
 Dashboard bulk export (`/events/export.json` / `.csv`) remains available for operators;
 use **`.jsonl`** for log shipping and detection packs.
 
