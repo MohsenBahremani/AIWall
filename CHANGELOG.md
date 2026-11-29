@@ -23,6 +23,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/). Versions align w
 - Policy files. `policy_files` loads extra policy documents from the config directory, and `scripts/validate-policies.py` fails when one of those documents does not load. CI runs it on the shipped presets.
 - Signed audit export. `/events/export.sig` is the HMAC-SHA256 of the JSONL body, keyed by `AIWALL_EXPORT_SECRET`. A changed byte fails verification.
 - Environments. `AIWALL_ENV` selects `dev`, `staging`, or `prod`. Dev and staging require a sibling overlay file, and that file replaces the base policies and the other listed sections. The dashboard footer shows the active environment.
+- Helm chart at `deploy/helm/aiwall` and a Terraform Kubernetes module at `deploy/terraform`. `helm install aiwall deploy/helm/aiwall` runs the gateway and probes `/healthz`. Build the image with `docker build -f deploy/Dockerfile -t aiwall:0.2.1 .` first.
 
 ## [0.2.1] - 2026-10-24
 

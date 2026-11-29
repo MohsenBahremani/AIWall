@@ -301,6 +301,24 @@ policy_files:
 ### Environments
 
 `AIWALL_ENV` is `dev`, `staging`, or `prod` (the default). For `dev` and `staging`, a sibling file named like the config plus the environment is required: `aiwall.dev.yaml` next to `aiwall.yaml`. Keys present in that file replace the base config for policies, providers, gateway auth, DLP, SIEM, policy files, organizations, and rate limits. Prod with no overlay keeps the base file. The dashboard footer shows the active environment.
+
+### Kubernetes
+
+Build the image, then install the chart:
+
+```bash
+docker build -f deploy/Dockerfile -t aiwall:0.2.1 .
+helm install aiwall deploy/helm/aiwall
+```
+
+The chart mounts `configYaml` at `/app/aiwall.yaml` and probes `/healthz`. Audit data uses an empty directory unless `persistence.enabled` is true.
+
+`deploy/terraform` is a Kubernetes module with the same shape: a namespace, the config, a deployment, and a service.
+
+```bash
+terraform -chdir=deploy/terraform init
+terraform -chdir=deploy/terraform apply
+```
 | `log_raw_prompts` | boolean | `false` | Store prompt/response text in audit rows (opt-in). Detected secrets are always masked as `[REDACTED:<rule_id>]` before storage. When `true`, the `/prompts` viewer is available and shows a privacy warning banner. Can also be toggled from the Settings page (`settings-overrides.yaml`). |
 | `retention_days` | integer | `90` | Delete audit events older than this many days (purged on startup and when retention is saved in Settings). |
 | `org` | string | unset | Optional label copied onto each audit line (`"org":"homelab"`). Omitted from export when unset. Not a tenant or isolation boundary. 1–64 characters, no spaces or quotes. |
