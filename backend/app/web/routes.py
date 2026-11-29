@@ -86,6 +86,7 @@ def build_templates() -> Jinja2Templates:
         config = request.app.state.policy_engine.reload()
         return {
             "log_raw_prompts_enabled": bool(config.logging.log_raw_prompts),
+            "environment_name": config.environment,
             **_pro_nav_context(request),
         }
 

@@ -306,6 +306,7 @@ class AIWallConfig(BaseModel):
     cors: CorsConfig = Field(default_factory=CorsConfig)
     scanners: ScannerConfig = Field(default_factory=ScannerConfig)
     rate_limits: RateLimitConfig = Field(default_factory=RateLimitConfig)
+    environment: str = "prod"
 
     @model_validator(mode="after")
     def _check_organizations(self) -> AIWallConfig:
@@ -375,10 +376,31 @@ def resolve_config_path(path: Path | str | None = None) -> Path:
     return DEFAULT_CONFIG_PATH
 
 
+_ENVIRONMENTS = frozenset({"dev", "staging", "prod"})
+_ENV_OVERLAY_KEYS = (
+    "policies",
+    "providers",
+    "gateway_auth",
+    "dlp",
+    "siem",
+    "policy_files",
+    "organizations",
+    "rate_limits",
+)
+
+
+def environment_name() -> str:
+    raw = os.environ.get("AIWALL_ENV", "prod").strip().lower() or "prod"
+    if raw not in _ENVIRONMENTS:
+        raise ValueError(f"AIWALL_ENV must be one of {sorted(_ENVIRONMENTS)}")
+    return raw
+
+
 def load_config(path: Path | str | None = None) -> AIWallConfig:
     config_path = resolve_config_path(path)
+    env = environment_name()
     if not config_path.exists():
-        return AIWallConfig()
+        return AIWallConfig(environment=env)
 
     with config_path.open(encoding="utf-8") as config_file:
         raw: Any = yaml.safe_load(config_file) or {}
@@ -433,7 +455,29 @@ def load_config(path: Path | str | None = None) -> AIWallConfig:
     settings_overrides = load_settings_overrides(settings_overrides_path(config_path))
     if settings_overrides:
         config = apply_settings_overrides(config, settings_overrides)
-    return config
+    return _apply_environment(config, config_path, env)
+
+
+def _apply_environment(config: AIWallConfig, config_path: Path, env: str) -> AIWallConfig:
+    overlay_path = config_path.with_name(f"{config_path.stem}.{env}.yaml")
+    if not overlay_path.exists():
+        if env != "prod":
+            raise ValueError(f"missing environment file {overlay_path.name} for AIWALL_ENV={env}")
+        return config.model_copy(update={"environment": env})
+    with overlay_path.open(encoding="utf-8") as handle:
+        raw_overlay: Any = yaml.safe_load(handle) or {}
+    if not isinstance(raw_overlay, dict):
+        raise ValueError(f"{overlay_path.name} must be a mapping")
+    overlay = AIWallConfig.model_validate(raw_overlay)
+    updates: dict[str, Any] = {"environment": env}
+    for key in _ENV_OVERLAY_KEYS:
+        if key in raw_overlay:
+            updates[key] = getattr(overlay, key)
+    merged = config.model_copy(update=updates)
+    if "policies" in raw_overlay or "organizations" in raw_overlay:
+        merged = AIWallConfig.model_validate(merged.model_dump())
+        merged = merged.model_copy(update={"environment": env})
+    return merged
 
 
 def _normalize_yaml_null_dicts(raw: Any) -> None:
