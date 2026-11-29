@@ -1,0 +1,27 @@
+replicaCount: 1
+
+image:
+  repository: aiwall
+  tag: "0.2.1"
+  pullPolicy: IfNotPresent
+
+service:
+  port: 8080
+
+env:
+  AIWALL_ENV: prod
+
+persistence:
+  enabled: false
+  size: 1Gi
+
+# Build the image first:
+#   docker build -f deploy/Dockerfile -t aiwall:0.2.1 .
+configYaml: |
+  server:
+    host: 0.0.0.0
+    port: 8080
+  providers: []
+  policies: []
+  logging:
+    store: sqlite:///data/aiwall.db

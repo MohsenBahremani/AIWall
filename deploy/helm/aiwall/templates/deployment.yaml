@@ -1,0 +1,55 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "aiwall.fullname" . }}
+  labels:
+    app.kubernetes.io/name: {{ include "aiwall.name" . }}
+spec:
+  replicas: {{ .Values.replicaCount }}
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: {{ include "aiwall.name" . }}
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: {{ include "aiwall.name" . }}
+    spec:
+      containers:
+        - name: aiwall
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          ports:
+            - name: http
+              containerPort: 8080
+          env:
+            - name: AIWALL_CONFIG
+              value: /app/aiwall.yaml
+            - name: AIWALL_PORT
+              value: "8080"
+            - name: AIWALL_ENV
+              value: {{ .Values.env.AIWALL_ENV | quote }}
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+          volumeMounts:
+            - name: config
+              mountPath: /app/aiwall.yaml
+              subPath: aiwall.yaml
+            - name: data
+              mountPath: /app/data
+      volumes:
+        - name: config
+          configMap:
+            name: {{ include "aiwall.fullname" . }}
+        - name: data
+          {{- if .Values.persistence.enabled }}
+          persistentVolumeClaim:
+            claimName: {{ include "aiwall.fullname" . }}
+          {{- else }}
+          emptyDir: {}
+          {{- end }}
