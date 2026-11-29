@@ -297,6 +297,10 @@ Optional paths, relative to the config file, whose `policies` lists are loaded w
 policy_files:
   - policies/acme.yaml
 ```
+
+### Environments
+
+`AIWALL_ENV` is `dev`, `staging`, or `prod` (the default). For `dev` and `staging`, a sibling file named like the config plus the environment is required: `aiwall.dev.yaml` next to `aiwall.yaml`. Keys present in that file replace the base config for policies, providers, gateway auth, DLP, SIEM, policy files, organizations, and rate limits. Prod with no overlay keeps the base file. The dashboard footer shows the active environment.
 | `log_raw_prompts` | boolean | `false` | Store prompt/response text in audit rows (opt-in). Detected secrets are always masked as `[REDACTED:<rule_id>]` before storage. When `true`, the `/prompts` viewer is available and shows a privacy warning banner. Can also be toggled from the Settings page (`settings-overrides.yaml`). |
 | `retention_days` | integer | `90` | Delete audit events older than this many days (purged on startup and when retention is saved in Settings). |
 | `org` | string | unset | Optional label copied onto each audit line (`"org":"homelab"`). Omitted from export when unset. Not a tenant or isolation boundary. 1–64 characters, no spaces or quotes. |
